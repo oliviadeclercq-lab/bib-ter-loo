@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bib Ter Loo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    font-family: 'DM Sans', sans-serif;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  header {
+    text-align: center;
+    padding: 2rem 1.5rem 1rem;
+  }
+
+  header img {
+    width: 140px;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 420px;
+    padding: 0 1.25rem 5rem;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    animation: fadeIn 0.35s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: #f8fafc;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+    color: #94a3b8;
+    margin-bottom: 1.25rem;
+  }
+
+  .spots-bar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .spot {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.3s;
+    background: #e2e8f0;
+  }
+
+  .spot.taken { background: #2563eb; }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    color: #f8fafc;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    margin-bottom: 0.75rem;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: rgba(37,99,235,0.6);
+  }
+
+  input[type="text"]::placeholder { color: #64748b; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 0.85rem;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    padding: 0.6rem 1.2rem;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    background: transparent;
+    color: #94a3b8;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin-top: 1rem;
+  }
+
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.35); color: #cbd5e1; }
+
+  .btn-danger-sm {
+    width: 28px; height: 28px;
+    border-radius: 50%; border: none;
+    background: rgba(239,68,68,0.15);
+    color: #ef4444; cursor: pointer;
+    font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+
+  .btn-danger-sm:hover { background: rgba(239,68,68,0.3); }
+
+  .error { color: #f87171; font-size: 0.85rem; margin-top: 0.75rem; }
+
+  .res-list { margin-top: 1.25rem; text-align: left; }
+
+  .res-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .res-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.04);
+    margin-bottom: 0.4rem;
+    font-size: 0.95rem;
+    animation: fadeIn 0.25s ease-out;
+  }
+
+  .res-item .meta {
+    margin-left: 12px;
+    font-size: 0.8rem;
+    opacity: 0.6;
+  }
+
+  .success-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+    margin: 1.25rem 0;
+  }
+
+  .checkin-detail {
+    font-size: 1.05rem;
+    margin: 0.35rem 0;
+    color: #cbd5e1;
+  }
+
+  .checkin-link {
+    text-align: left;
+    padding: 0.4rem 0;
+    font-size: 0.85rem;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .checkin-link code {
+    background: rgba(255,255,255,0.08);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: #93c5fd;
+    word-break: break-all;
+    flex: 1;
+  }
+
+  .btn-copy {
+    background: rgba(255,255,255,0.08);
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .btn-copy:hover { background: rgba(255,255,255,0.15); }
+
+  .checkin-ok .card-title { color: #16a34a; }
+  .checkin-ok .name-big {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #f8fafc;
+    margin: 0.5rem 0;
+  }
+
+  nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    padding: 0.75rem;
+    background: rgba(15,23,42,0.95);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    z-index: 10;
+  }
+
+  nav a {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 0.3rem 0.6rem;
+    transition: color 0.15s;
+  }
+
+  nav a:hover { color: #e2e8f0; }
+  nav a.active { font-weight: 700; color: #f8fafc; }
+
+  .hidden { display: none; }
+
+  .loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 50vh;
+    color: #64748b;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="data:image/jpeg;base64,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" alt="Bib Ter Loo">
+</header>
+
+<div class="container" id="app">
+  <div class="loading">Laden...</div>
+</div>
+
+<nav>
+  <a href="#reserve" id="nav-reserve">Reserveren</a>
+  <a href="#admin" id="nav-admin">Admin</a>
+</nav>
+
+<script>
+var MAX_SPOTS = 4;
+var reservations = [];
+var savedBaseUrl = '';
+var app = document.getElementById('app');
+
+// ── Storage ──
+async function loadReservations() {
+  try {
+    var res = await window.storage.get('bib-terloo-reservations', true);
+    if (res) reservations = JSON.parse(res.value);
+  } catch(e) { reservations = []; }
+  try {
+    var bu = await window.storage.get('bib-terloo-baseurl');
+    if (bu) savedBaseUrl = bu.value;
+  } catch(e) {}
+  render();
+}
+
+async function saveReservations() {
+  try {
+    await window.storage.set('bib-terloo-reservations', JSON.stringify(reservations), true);
+  } catch(e) {}
+}
+
+async function onBaseUrlChange() {
+  var inp = document.getElementById('baseUrlInput');
+  if (!inp) return;
+  savedBaseUrl = inp.value.trim();
+  try {
+    await window.storage.set('bib-terloo-baseurl', savedBaseUrl);
+  } catch(e) {}
+  updateLinks();
+}
+
+// ── Routing ──
+function getView() {
+  var h = window.location.hash;
+  if (h.indexOf('#admin') === 0) return 'admin';
+  if (h.indexOf('#checkin') === 0) return 'checkin';
+  return 'reserve';
+}
+
+function getCheckinName() {
+  var h = window.location.hash;
+  if (h.indexOf('#checkin/') === 0) return decodeURIComponent(h.slice('#checkin/'.length));
+  return '';
+}
+
+function updateNav() {
+  var v = getView();
+  document.getElementById('nav-reserve').className = v === 'reserve' ? 'active' : '';
+  document.getElementById('nav-admin').className = v === 'admin' ? 'active' : '';
+}
+
+// ── Render ──
+function render() {
+  var view = getView();
+  updateNav();
+
+  if (view === 'reserve') renderReserve();
+  else if (view === 'admin') renderAdmin();
+  else if (view === 'checkin') renderCheckin();
+}
+
+function renderReserve() {
+  var spotsLeft = MAX_SPOTS - reservations.length;
+  var spots = '';
+  for (var i = 0; i < MAX_SPOTS; i++) {
+    spots += '<div class="spot' + (i < reservations.length ? ' taken' : '') + '">' +
+      (i < reservations.length ? '📖' : '') + '</div>';
+  }
+
+  var list = '';
+  if (reservations.length > 0) {
+    list = '<div class="res-list"><p class="res-label">Ingeschreven:</p>';
+    reservations.forEach(function(r) {
+      list += '<div class="res-item"><span>📚 ' + esc(r.name) + '</span></div>';
+    });
+    list += '</div>';
+  }
+
+  var form = '';
+  if (spotsLeft > 0) {
+    form = '<input type="text" id="nameInput" placeholder="Je naam..." autocomplete="off">' +
+           '<button class="btn-primary" onclick="doReserve()">Reserveren</button>';
+  }
+
+  app.innerHTML =
+    '<div class="card">' +
+      '<h2 class="card-title">Reserveer je plekje</h2>' +
+      '<p class="subtitle">' +
+        (spotsLeft > 0
+          ? spotsLeft + ' van de ' + MAX_SPOTS + ' plaatsen beschikbaar'
+          : 'Alle plaatsen zijn bezet!') +
+      '</p>' +
+      '<div class="spots-bar">' + spots + '</div>' +
+      form +
+      '<div id="error"></div>' +
+      list +
+    '</div>';
+
+  var inp = document.getElementById('nameInput');
+  if (inp) {
+    inp.focus();
+    inp.addEventListener('keydown', function(e) { if (e.key === 'Enter') doReserve(); });
+  }
+}
+
+function renderSuccess(name, spotsLeft) {
+  app.innerHTML =
+    '<div class="card">' +
+      '<div class="success-icon">✅</div>' +
+      '<h2 class="card-title">Je bent ingeschreven!</h2>' +
+      '<p class="subtitle" style="font-size:1.15rem;margin-bottom:0.5rem">' + esc(name) + '</p>' +
+      '<p class="subtitle">Nog ' + spotsLeft + (spotsLeft === 1 ? ' plek' : ' plekken') + ' over</p>' +
+      '<p class="subtitle" style="margin-top:1.5rem;font-style:italic;opacity:0.7">' +
+        'Vergeet morgen je QR-code niet te scannen bij aankomst!' +
+      '</p>' +
+    '</div>';
+}
+
+function renderAdmin() {
+  var list = '';
+  if (reservations.length > 0) {
+    list = '<div class="res-list">';
+    reservations.forEach(function(r, i) {
+      var d = new Date(r.time);
+      var meta = d.toLocaleString('nl-BE', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+      list += '<div class="res-item">' +
+        '<div><span style="font-weight:600">📚 ' + esc(r.name) + '</span>' +
+        '<span class="meta">' + meta + '</span></div>' +
+        '<button class="btn-danger-sm" onclick="removeOne(' + i + ')" title="Verwijderen">✕</button>' +
+        '</div>';
+    });
+    list += '</div>';
+  } else {
+    list = '<p class="subtitle" style="font-style:italic">Nog geen reservaties.</p>';
+  }
+
+  var base = window.location.origin + window.location.pathname;
+
+  var baseUrlInput =
+    '<div style="margin-bottom:1rem;text-align:left">' +
+      '<label style="display:block;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;margin-bottom:0.4rem;font-weight:600">Artifact-link (plak hier de URL uit je browserbalk)</label>' +
+      '<input type="text" id="baseUrlInput" placeholder="https://claude.site/artifacts/..." value="' + esc(savedBaseUrl) + '" style="font-size:0.8rem">' +
+      '<button class="btn-primary" onclick="onBaseUrlChange()" style="margin-top:0.5rem;font-size:0.85rem;padding:0.6rem">Links genereren</button>' +
+    '</div>';
+
+  app.innerHTML =
+    '<div class="card">' +
+      '<h2 class="card-title">Admin — Reservaties</h2>' +
+      '<p class="subtitle">' + reservations.length + ' / ' + MAX_SPOTS + ' plekken bezet</p>' +
+      list +
+      (reservations.length > 0 ? '<button class="btn-secondary" onclick="clearAll()">Alles wissen</button>' : '') +
+      '<div class="divider"></div>' +
+      baseUrlInput +
+      '<div id="linksContainer"></div>' +
+    '</div>';
+
+  updateLinks();
+}
+
+function updateLinks() {
+  var el = document.getElementById('linksContainer');
+  if (!el || reservations.length === 0) return;
+
+  if (!savedBaseUrl) {
+    el.innerHTML = '<p class="subtitle" style="font-size:0.85rem;font-style:italic;color:#f59e0b">⬆ Plak de URL hierboven en klik "Links genereren".</p>';
+    return;
+  }
+
+  var cleanBase = savedBaseUrl.replace(/#.*$/, '');
+  var html = '<p class="res-label">Check-in links voor QR-codes:</p>';
+  reservations.forEach(function(r, i) {
+    var fullUrl = cleanBase + '#checkin/' + encodeURIComponent(r.name);
+    html += '<div class="checkin-link">' +
+      '<span style="font-weight:500">' + esc(r.name) + ':</span>' +
+      '<code id="url-' + i + '">' + esc(fullUrl) + '</code>' +
+      '<button class="btn-copy" onclick="copyUrl(' + i + ')" title="Kopieer link">📋</button>' +
+      '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function renderCheckin() {
+  var name = getCheckinName();
+  var found = reservations.find(function(r) { return r.name.toLowerCase() === name.toLowerCase(); });
+  var now = new Date();
+
+  if (found) {
+    app.innerHTML =
+      '<div class="card checkin-ok">' +
+        '<div class="success-icon">✅</div>' +
+        '<h2 class="card-title">INGECHECKT</h2>' +
+        '<p class="name-big">' + esc(name) + '</p>' +
+        '<div class="divider"></div>' +
+        '<p class="checkin-detail">📅 ' + now.toLocaleDateString('nl-BE', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) + '</p>' +
+        '<p class="checkin-detail">🕐 ' + now.toLocaleTimeString('nl-BE', { hour:'2-digit', minute:'2-digit' }) + '</p>' +
+        '<div class="divider"></div>' +
+        '<p class="subtitle" style="font-style:italic;margin-top:0.5rem">Veel studieplezier! 🍀</p>' +
+      '</div>';
+  } else {
+    app.innerHTML =
+      '<div class="card">' +
+        '<div style="font-size:3rem;margin-bottom:1rem">❌</div>' +
+        '<h2 class="card-title">Niet gevonden</h2>' +
+        '<p class="subtitle">' +
+          (name ? '"' + esc(name) + '" staat niet in de reservatielijst.' : 'Geen naam opgegeven.') +
+        '</p>' +
+      '</div>';
+  }
+}
+
+// ── Actions ──
+async function doReserve() {
+  var inp = document.getElementById('nameInput');
+  var errEl = document.getElementById('error');
+  if (!inp) return;
+  var name = inp.value.trim();
+
+  if (!name) { errEl.innerHTML = '<p class="error">Vul je naam in.</p>'; return; }
+  if (reservations.length >= MAX_SPOTS) { errEl.innerHTML = '<p class="error">Alle plaatsen zijn bezet!</p>'; return; }
+  if (reservations.find(function(r) { return r.name.toLowerCase() === name.toLowerCase(); })) {
+    errEl.innerHTML = '<p class="error">Je bent al ingeschreven!</p>'; return;
+  }
+
+  reservations.push({ name: name, time: new Date().toISOString() });
+  await saveReservations();
+  renderSuccess(name, MAX_SPOTS - reservations.length);
+}
+
+async function removeOne(idx) {
+  reservations.splice(idx, 1);
+  await saveReservations();
+  render();
+}
+
+async function clearAll() {
+  if (confirm('Alle reservaties wissen?')) {
+    reservations = [];
+    await saveReservations();
+    render();
+  }
+}
+
+function esc(s) {
+  var d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function copyUrl(idx) {
+  var el = document.getElementById('url-' + idx);
+  if (!el) return;
+  var text = el.textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function() {
+      el.style.color = '#4ade80';
+      el.textContent = '✓ Gekopieerd!';
+      setTimeout(function() { el.style.color = '#93c5fd'; el.textContent = text; }, 1500);
+    });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    el.style.color = '#4ade80';
+    el.textContent = '✓ Gekopieerd!';
+    setTimeout(function() { el.style.color = '#93c5fd'; el.textContent = text; }, 1500);
+  }
+}
+
+// ── Init ──
+window.addEventListener('hashchange', render);
+loadReservations();
+</script>
+</body>
+</html>
